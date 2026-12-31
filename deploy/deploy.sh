@@ -10,7 +10,8 @@ docker image inspect ussrtours:latest >/dev/null 2>&1 && docker tag ussrtours:la
 gunzip | docker load
 
 rollback() {
-  docker compose logs --tail 40 app || true
+  # Jurnalul rămâne pe server: cel din GitHub Actions poate fi public.
+  docker compose logs --tail 200 app > ultima-eroare.log 2>&1 || true
   if docker image inspect ussrtours:previous >/dev/null 2>&1; then
     echo "Versiunea nouă nu a pornit. Revin la cea dinainte."
     docker tag ussrtours:previous ussrtours:latest

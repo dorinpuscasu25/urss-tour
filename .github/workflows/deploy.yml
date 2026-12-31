@@ -24,8 +24,8 @@ jobs:
       - name: Trimite versiunea pe server
         env:
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
-          DEPLOY_TARGET: ${{ vars.DEPLOY_TARGET }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_TARGET: ${{ secrets.DEPLOY_TARGET }}
         run: |
           set -o pipefail
           install -m 700 -d ~/.ssh

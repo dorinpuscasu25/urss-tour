@@ -37,7 +37,7 @@ trimite pe server. Conținutul din baza de date nu este atins, în afară de tab
 
 Pe server, în `/opt/ussrtours`: `compose.yaml`, `deploy.sh` (ambele din folderul `deploy/`), `.env`
 cu `POSTGRES_PASSWORD` și `APP_PORT`, și `backups/`. Dacă schimbi fișierele din `deploy/`, copiază-le
-din nou pe server. În GitHub, mediul `production` are secretul `DEPLOY_KEY` și variabilele
+din nou pe server. În GitHub, mediul `production` are secretele `DEPLOY_KEY`,
 `DEPLOY_TARGET` și `DEPLOY_KNOWN_HOSTS`.
 
 Administrator nou, din terminalul serverului:
