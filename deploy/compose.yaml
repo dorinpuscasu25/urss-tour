@@ -1,0 +1,39 @@
+# Stă pe server în /opt/ussrtours, lângă fișierul .env.
+name: ussrtours
+services:
+  app:
+    image: ussrtours:latest
+    environment:
+      DATABASE_URL: postgresql://ussrtours:${POSTGRES_PASSWORD:?}@postgres:5432/ussrtours
+      SITE_URL: https://ussrtours.com
+    ports:
+      - "127.0.0.1:${APP_PORT:?}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: &logging
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+    restart: unless-stopped
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ussrtours
+      POSTGRES_USER: ussrtours
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U ussrtours -d ussrtours"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+    logging: *logging
+    restart: unless-stopped
+volumes:
+  postgres_data:

@@ -1,0 +1,56 @@
+/* Uneltele de editare peste pagina reală. Se încarcă doar în editor. */
+.ed-loading { padding:80px; text-align:center; color:var(--muted); }
+.ed-canvas a,.ed-canvas .button { cursor:default; }
+.ed-block { position:relative; }
+.ed-block:after { content:""; position:absolute; inset:0; pointer-events:none; z-index:20; outline:2px solid transparent; outline-offset:-2px; transition:outline-color .12s; }
+.ed-block:hover:after { outline-color:#d8566488; }
+.ed-block.is-selected:after { outline-color:#a91f32; }
+.ed-block.is-hidden>section { opacity:.32; }
+.ed-hidden-label { position:absolute; z-index:22; right:14px; top:14px; padding:6px 10px; border-radius:6px; background:#171b18; color:#fff; font:600 12px "Manrope Variable",sans-serif; }
+.ed-tools { position:absolute; z-index:30; left:50%; top:0; transform:translateX(-50%); display:flex; align-items:stretch; height:36px; background:#a91f32; color:#fff; border-radius:0 0 9px 9px; overflow:hidden; opacity:0; pointer-events:none; font:600 13px "Manrope Variable",sans-serif; box-shadow:0 4px 14px #0003; }
+.ed-block:hover>.ed-tools,.ed-block.is-selected>.ed-tools,.ed-tools:focus-within { opacity:1; pointer-events:auto; }
+.ed-block:hover>.ed-tools { z-index:31; }
+.ed-handle { display:flex; align-items:center; gap:5px; padding:0 12px 0 8px; cursor:grab; white-space:nowrap; background:#791523; }
+.ed-handle:active { cursor:grabbing; }
+.ed-tools button { width:34px; display:grid; place-items:center; border:0; background:none; color:#fff; cursor:pointer; }
+.ed-tools button:hover:not(:disabled) { background:#791523; }
+.ed-tools button:disabled { opacity:.35; }
+.ed-adder { position:relative; height:0; z-index:25; }
+.ed-adder button { position:absolute; left:50%; top:-17px; transform:translateX(-50%) scale(.85); width:34px; height:34px; display:grid; place-items:center; border:2px solid #fff; border-radius:50%; background:#a91f32; color:#fff; cursor:pointer; opacity:0; transition:.12s; box-shadow:0 2px 8px #0004; }
+.ed-adder:hover button,.ed-adder button:hover,.ed-adder button:focus-visible,.ed-block:hover+.ed-adder button { opacity:1; }
+.ed-adder button:hover { transform:translateX(-50%) scale(1.08); }
+.ed-adder:before { content:""; position:absolute; inset:-14px 0; }
+.ed-adder span { display:none; }
+.ed-adder.is-drop { height:64px; margin:8px; border:2px dashed #a91f32; border-radius:10px; background:#a91f3214; display:grid; place-items:center; }
+.ed-adder.is-drop span { display:block; color:#a91f32; font:700 14px "Manrope Variable",sans-serif; }
+.ed-adder.is-drop button { display:none; }
+.ed-text { cursor:text; border-radius:3px; outline:1px dashed transparent; outline-offset:4px; min-width:1ch; white-space:pre-line; }
+.ed-text:hover { outline-color:currentColor; }
+.ed-text:focus { outline:2px solid #d85664; }
+.ed-text:empty:before { content:attr(data-placeholder); opacity:.45; }
+.ed-image { position:absolute; z-index:6; right:16px; top:16px; padding:9px 14px; border:0; border-radius:8px; background:#fffdf8; color:#171b18; font:600 13px "Manrope Variable",sans-serif; cursor:pointer; box-shadow:0 2px 10px #0003; opacity:0; transition:.12s; }
+.ed-block:hover .ed-image,.is-selected .ed-image,.ed-image:focus-visible { opacity:1; }
+.ed-image:hover { background:#a91f32; color:#fff; }
+.ed-image-empty { opacity:1; right:auto; left:50%; top:50%; transform:translate(-50%,-50%); }
+.home-hero-bg .ed-image,.tour-hero-image .ed-image { top:54px; }
+.home-hero-bg,.tour-hero-image { z-index:0; }
+.home-hero:hover .home-hero-content,.home-hero-content,.tour-hero-content { pointer-events:none; }
+.home-hero-content :is(.ed-text,a,.kicker),.tour-hero-content :is(.ed-text,a) { pointer-events:auto; }
+.ed-hint { padding:28px; border:2px dashed var(--line); border-radius:10px; text-align:center; color:var(--muted); }
+.ed-site { position:relative; cursor:pointer; }
+.ed-site-header { z-index:40; }
+.ed-site .site-header { position:static; }
+.ed-site-label { position:absolute; z-index:60; left:50%; top:50%; transform:translate(-50%,-50%); padding:9px 16px; border-radius:8px; background:#171b18; color:#fff; font:600 13px "Manrope Variable",sans-serif; opacity:0; pointer-events:none; }
+.ed-site:hover>:not(.ed-site-label) { opacity:.35; }
+.ed-site:hover .ed-site-label { opacity:1; }
+.ed-static .tour-subnav { position:static; }
+.ed-empty { display:grid; place-items:center; gap:10px; width:calc(100% - 48px); margin:40px 24px; padding:90px 20px; border:2px dashed var(--line); border-radius:12px; background:none; color:var(--muted); cursor:pointer; }
+.ed-block>.section-heading-only { border-top:0; }
+div:has(>.ed-block>.section-heading-only)+div>.ed-block>.section { border-top:0; padding-top:20px; }
+.ed-canvas .form-note,.ed-canvas form { cursor:pointer; }
+.ed-canvas form :is(input,select,textarea,button) { pointer-events:none; }
+@media(max-width:900px) { .ed-canvas .hide-mobile { display:block!important; opacity:.32; } }
+@media(min-width:901px) { .ed-canvas .hide-desktop { display:block!important; opacity:.32; } }
+
+/* Textul editabil arată exact ca pe site, indiferent de regulile pentru <span>. */
+.ed-canvas .ed-text { display:inline!important; position:static!important; margin:0!important; padding:0!important; background:none!important; font:inherit!important; color:inherit!important; letter-spacing:inherit!important; }
