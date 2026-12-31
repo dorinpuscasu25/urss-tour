@@ -4,7 +4,7 @@ import type { DocContent } from "./types";
 
 export function docTranslatables(kind: string, doc: DocContent): Translatable[] {
   return [
-    ...translatables(infoFields(kind), doc.info, "info.", kind === "tour" ? "Datele turului" : "Pagina"),
+    ...translatables(infoFields(kind), doc.info, "info.", kind === "tour" ? "Datele turului" : kind === "article" ? "Articolul" : "Pagina"),
     ...doc.blocks.flatMap((b, i) => { const def = blockDef(b.type)!; return [...translatables(def.fields, b.props, `blocks.${i}.props.`, def.label), ...translatables([text("navLabel", "Text în meniul turului")], b.style, `blocks.${i}.style.`, def.label)]; }),
     ...translatables(seoFields, doc.seo, "seo.", "Google"),
   ];

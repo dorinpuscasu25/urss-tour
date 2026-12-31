@@ -10,9 +10,9 @@ async function load(params: Props["params"]) {
   const { locale: input, path = [] } = await params;
   const locale = locales.find((l) => l === input);
   if (!locale) notFound();
-  const kind = path[0] === "travel" ? "tour" as const : "page" as const;
-  const slug = kind === "tour" ? path[1] : (path[0] ?? "");
-  if (path.length > (kind === "tour" ? 2 : 1) || slug === undefined || slug === "404") notFound();
+  const kind = path[0] === "travel" ? "tour" as const : path[0] === "jurnal" && path.length > 1 ? "article" as const : "page" as const;
+  const slug = kind === "page" ? (path[0] ?? "") : path[1];
+  if (path.length > (kind === "page" ? 1 : 2) || slug === undefined || slug === "404") notFound();
   const active = activeLocales((await getSettings()).general);
   const url = `/${path.join("/")}`;
   if (!active.includes(locale)) redirect(url);
@@ -26,11 +26,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const general = (await getSettings()).general;
   const seoTitle = tr(doc.seo.title, locale);
   const title = seoTitle || tr(doc.info.title, locale);
-  const image = doc.seo.image || (kind === "tour" ? doc.info.image : "");
+  const image = doc.seo.image || (kind === "page" ? "" : doc.info.image);
   const languages: Partial<Record<Locale, string>> = Object.fromEntries(active.map((l) => [l, localize(url, l)]));
   return {
     title: url === "/" ? { absolute: seoTitle || tr(general.title, locale) } : title,
-    description: tr(doc.seo.description, locale) || (kind === "tour" ? tr(doc.info.summary, locale) : undefined),
+    description: tr(doc.seo.description, locale) || (kind === "page" ? undefined : tr(doc.info.summary, locale)),
     alternates: { canonical: localize(url, locale), languages },
     ...(image && { openGraph: { images: [image] } }),
     ...(doc.seo.noindex && { robots: { index: false, follow: false } }),

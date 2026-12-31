@@ -4,7 +4,7 @@ import type { L, Props } from "@/lib/types";
 export type Field = {
   name: string;
   label: string;
-  type: "text" | "area" | "rich" | "image" | "link" | "toggle" | "select" | "number" | "color" | "list" | "tours" | "category";
+  type: "text" | "area" | "rich" | "image" | "link" | "toggle" | "select" | "number" | "color" | "list" | "tours" | "articles" | "category";
   help?: string;
   placeholder?: string;
   /** Text fără traducere (nume, telefon, adresă de email). */
@@ -36,7 +36,7 @@ export const list = (name: string, label: string, title: string, fields: Field[]
 /** Valori goale, dar complete, pentru un set de câmpuri. */
 export function emptyProps(fields: Field[]): Props {
   return Object.fromEntries(fields.map((f) => [f.name,
-    f.type === "list" || f.type === "tours" ? [] : f.type === "toggle" ? false : f.type === "number" ? 0
+    f.type === "list" || f.type === "tours" || f.type === "articles" ? [] : f.type === "toggle" ? false : f.type === "number" ? 0
       : f.type === "select" ? f.options![0].value : isTranslated(f) ? { ro: "" } : ""]));
 }
 

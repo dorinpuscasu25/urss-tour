@@ -18,6 +18,7 @@ export default async function Translations() {
   const groups = [
     { title: "Pagini", rows: docs.filter((d) => d.kind === "page").map((d) => ({ id: d.id, name: tr(d.draft.info.title, "ro"), items: docTranslatables("page", d.draft) })) },
     { title: "Tururi", rows: docs.filter((d) => d.kind === "tour").map((d) => ({ id: d.id, name: tr(d.draft.info.title, "ro"), items: docTranslatables("tour", d.draft) })) },
+    { title: "Jurnal", rows: docs.filter((d) => d.kind === "article").map((d) => ({ id: d.id, name: tr(d.draft.info.title, "ro"), items: docTranslatables("article", d.draft) })) },
     { title: "Peste tot pe site", rows: allGroups.map((g) => ({ id: g.key, name: g.label, items: translatables(g.fields, settings[g.key]) })) },
   ];
   return <><PageTitle eyebrow="Conținut" title="Traduceri" description="Scrii engleza și rusa lângă textul în română. Ce nu este tradus apare pe site în română." />

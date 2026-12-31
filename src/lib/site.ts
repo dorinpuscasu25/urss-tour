@@ -15,10 +15,14 @@ export type SiteSettings = {
   reviews: { items: { quote: string; text: string; author: string; location: string; experience: string }[] };
 };
 export type TourView = { id: string; slug: string; title: string; shortTitle: string; image: string; summary: string; price: number; priceUnit: string; duration: string; group: string; location: string; start: string; category: string; label: string };
+export type ArticleView = { id: string; slug: string; title: string; tag: string; summary: string; image: string; alt: string };
+/** Un tur sau un articol, cu textele în toate limbile. */
 export type RawTour = { id: string; slug: string; info: Props };
 
 export const resolveSite = (raw: Record<string, unknown>, locale: Locale): SiteSettings => resolve(raw, locale);
 export const resolveTour = (tour: RawTour, locale: Locale): TourView => ({ ...resolve(tour.info, locale), id: tour.id, slug: tour.slug });
+
+export const resolveArticle = (article: RawTour, locale: Locale): ArticleView => ({ ...resolve(article.info, locale), id: article.id, slug: article.slug });
 
 export function themeVars(general: SiteSettings["general"]) {
   const vars: Record<string, string> = {};

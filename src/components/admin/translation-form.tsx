@@ -4,12 +4,12 @@ import { useRouter } from "next/navigation";
 import { translatables } from "@/blocks/fields";
 import { allGroups } from "@/lib/settings-defs";
 import { docTranslatables, missing } from "@/lib/translation";
-import { getPath, localeNames, setPath, type DocContent, type L, type Props } from "@/lib/types";
+import { getPath, localeNames, setPath, type DocContent, type L, type Props, type Kind } from "@/lib/types";
 import { publishDocument, saveDraft, saveSettings } from "@/server/admin-actions";
 import { RichEditor } from "./rich-editor";
 import { PageTitle, useRun } from "./ui";
 
-type Target = { type: "settings"; key: string; name: string } | { type: "doc"; id: string; kind: "page" | "tour"; rev: number; dirty: boolean; name: string };
+type Target = { type: "settings"; key: string; name: string } | { type: "doc"; id: string; kind: Kind; rev: number; dirty: boolean; name: string };
 export function TranslationForm({ target, initial }: { target: Target; initial: Props | DocContent }) {
   const router = useRouter();
   const { run, busy } = useRun();

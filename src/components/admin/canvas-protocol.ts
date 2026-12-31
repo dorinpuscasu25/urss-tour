@@ -1,8 +1,8 @@
 import type { RawTour } from "@/lib/site";
-import type { DocContent, Locale } from "@/lib/types";
+import type { DocContent, Kind, Locale } from "@/lib/types";
 
 /** Mesajele dintre editor și pagina afișată în mijloc (iframe). */
-export type CanvasState = { doc: DocContent; kind: "page" | "tour"; locale: Locale; selected: string | null; tours: RawTour[]; settings: Record<string, unknown> };
+export type CanvasState = { doc: DocContent; kind: Kind; locale: Locale; selected: string | null; tours: RawTour[]; articles: RawTour[]; settings: Record<string, unknown> };
 export type BlockAction = "up" | "down" | "duplicate" | "delete" | "hide";
 export type FromCanvas =
   | { type: "ready" }

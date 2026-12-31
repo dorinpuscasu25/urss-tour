@@ -37,7 +37,7 @@ function cleanValue(field: Field, value: unknown): unknown {
     case "number": return Math.max(0, Number(value) || 0);
     case "color": return /^#[0-9a-f]{6}$/i.test(str(value)) ? value : "";
     case "select": return field.options!.some((o) => o.value === value) ? value : field.options![0].value;
-    case "tours": return Array.isArray(value) ? value.filter((v) => typeof v === "string").slice(0, 100) : [];
+    case "tours": case "articles": return Array.isArray(value) ? value.filter((v) => typeof v === "string").slice(0, 100) : [];
     case "category": return str(value, 60);
     case "list": return Array.isArray(value) ? value.slice(0, 200).map((item) => ({ id: str(item?.id, 40) || newId(), ...cleanProps(field.fields!, item ?? {}) })) : [];
   }

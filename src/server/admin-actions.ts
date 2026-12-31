@@ -1,10 +1,10 @@
 "use server";
-import { and, count, desc, eq, max, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, max, min, ne, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { createBlock, infoFields, seoFields } from "@/blocks/definitions";
 import { emptyProps } from "@/blocks/fields";
 import { allGroups } from "@/lib/settings-defs";
-import { slugify, tr, type DocContent, type Props } from "@/lib/types";
+import { slugify, tr, type DocContent, type Kind, type Props } from "@/lib/types";
 import { changePassword, currentAdmin, login, logout, type Admin } from "./auth";
 import { cleanDoc, cleanProps } from "./clean";
 import { db } from "./db";
@@ -38,10 +38,11 @@ const templates: Record<string, string[]> = {
   simple: ["pageHero", "text"],
   present: ["pageHero", "imageText", "values", "cta"],
   cover: ["hero", "columns", "gallery", "booking"],
+  article: ["articleHero", "text", "journal", "cta"],
   tour: ["tourHero", "tourStory", "gallery", "itinerary", "included", "reviews", "booking"],
 };
-async function freeSlug(kind: "page" | "tour", wanted: string) {
-  const base = slugify(wanted) || (kind === "tour" ? "tur" : "pagina");
+async function freeSlug(kind: Kind, wanted: string) {
+  const base = slugify(wanted) || { page: "pagina", tour: "tur", article: "articol" }[kind];
   const taken = new Set((await db.select({ slug: documents.slug }).from(documents).where(eq(documents.kind, kind))).map((r) => r.slug));
   const reserved = new Set(["travel", "admin", "api", "media", "ro", "en", "ru"]);
   for (let i = 1; ; i++) {
@@ -49,11 +50,16 @@ async function freeSlug(kind: "page" | "tour", wanted: string) {
     if (!taken.has(slug) && !reserved.has(slug)) return slug;
   }
 }
-async function nextPosition(kind: "page" | "tour") {
+async function nextPosition(kind: Kind) {
+  if (kind === "article") {
+    // Articolele noi apar primele.
+    const [first] = await db.select({ value: min(documents.position) }).from(documents).where(eq(documents.kind, kind));
+    return (first.value ?? 1) - 1;
+  }
   const [row] = await db.select({ value: max(documents.position) }).from(documents).where(eq(documents.kind, kind));
   return (row.value ?? -1) + 1;
 }
-export async function createDocument(kind: "page" | "tour", name: string, template: string): Promise<Result<{ id: string }>> {
+export async function createDocument(kind: Kind, name: string, template: string): Promise<Result<{ id: string }>> {
   const admin = await guard();
   const title = String(name).trim().slice(0, 200);
   if (!title) return fail("Scrie un nume.");
@@ -66,10 +72,10 @@ export async function createDocument(kind: "page" | "tour", name: string, templa
     const [row] = await db.insert(documents).values({ kind, slug, draft, position: await nextPosition(kind), updatedBy: admin.name }).returning({ id: documents.id });
     return { ok: true, id: row.id };
   }
-  const blocks = (templates[kind === "tour" ? "tour" : template] ?? templates.simple).map(createBlock);
+  const blocks = (templates[kind === "page" ? template : kind] ?? templates.simple).map(createBlock);
   const hero = blocks[0];
   if (kind === "page") hero.props.title = { ro: title };
-  const info = { ...emptyProps(infoFields(kind)), title: { ro: title }, ...(kind === "tour" && { shortTitle: { ro: title }, visible: true, priceUnit: { ro: "grup", en: "group", ru: "группа" }, start: { ro: "Chișinău", en: "Chișinău", ru: "Кишинёв" } }) };
+  const info = { ...emptyProps(infoFields(kind)), title: { ro: title }, ...(kind !== "page" && { visible: true }), ...(kind === "tour" && { shortTitle: { ro: title }, priceUnit: { ro: "grup", en: "group", ru: "группа" }, start: { ro: "Chișinău", en: "Chișinău", ru: "Кишинёв" } }) };
   const draft = cleanDoc(kind, { slug, info, seo: emptyProps(seoFields), blocks });
   const [row] = await db.insert(documents).values({ kind, slug, draft, position: await nextPosition(kind), updatedBy: admin.name }).returning({ id: documents.id });
   return { ok: true, id: row.id };
@@ -148,8 +154,8 @@ export async function reorderDocuments(ids: string[]): Promise<Result> {
 }
 export async function setTourVisible(id: string, visible: boolean): Promise<Result> {
   await guard();
-  const [doc] = await db.select().from(documents).where(and(eq(documents.id, id), eq(documents.kind, "tour")));
-  if (!doc) return fail("Turul nu mai există.");
+  const [doc] = await db.select().from(documents).where(and(eq(documents.id, id), ne(documents.kind, "page")));
+  if (!doc) return fail("Nu mai există.");
   const apply = (content: DocContent) => ({ ...content, info: { ...content.info, visible } });
   await db.update(documents).set({ draft: apply(doc.draft), published: doc.published && apply(doc.published), rev: doc.rev + 1 }).where(eq(documents.id, id));
   return done;

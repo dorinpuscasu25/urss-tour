@@ -7,20 +7,24 @@ import { ContactForm } from "@/components/ContactForm";
 import { Href } from "@/components/Href";
 import { Embed } from "@/components/Embed";
 import { Gallery } from "@/components/Gallery";
+import { ArticleCard } from "@/components/ArticleCard";
 import { TourCard } from "@/components/TourCard";
 import { TourCatalog } from "@/components/TourCatalog";
-import { getPath, isL, localize, tr, type Block, type Locale, type Props } from "@/lib/types";
-import type { SiteSettings, TourView } from "@/lib/site";
+import { getPath, isL, localize, tr, type Block, type Kind, type Locale, type Props } from "@/lib/types";
+import type { ArticleView, SiteSettings, TourView } from "@/lib/site";
 import { blockDef, infoFields } from "./definitions";
 import type { Field } from "./fields";
 import { Editable, EditableImage } from "./editable";
 
 export type RenderContext = {
-  kind: "page" | "tour";
+  kind: Kind;
+  /** Adresa documentului afișat, ca un articol să nu se recomande pe sine. */
+  slug: string;
   locale: Locale;
   /** Datele documentului, netraduse (titlul turului, prețul…). */
   info: Props;
   tours: TourView[];
+  articles: ArticleView[];
   site: SiteSettings;
   /** Prezent doar în editor. */
   edit?: { selected: string | null };
@@ -140,9 +144,20 @@ const views: Record<string, (props: ViewProps) => ReactNode> = {
     <div><Kicker r={r} />{r.has("title") && <h2>{r.f("title")}</h2>}{r.has("text") && <p className="manifesto-copy">{r.f("text")}</p>}</div>
     <div className="principles">{r.items("items").map((item, i) => <div className="principle" key={item.id ?? i}><div><h3>{r.f(`items.${i}.title`)}</h3><p>{r.f(`items.${i}.text`)}</p></div></div>)}</div>
   </div>,
-  journal: ({ r, ctx }) => <div className="shell"><Heading r={r} /><div className="journal-grid">{r.items("items").map((item, i) =>
-    <article className="journal-card" key={item.id ?? i}><div className="journal-img">{r.img(`items.${i}.image`, "", "(max-width:900px) 100vw,40vw")}</div><small>{r.f(`items.${i}.tag`)}</small>
-      <h3>{item.url ? <Href url={item.url} ctx={ctx}>{r.f(`items.${i}.title`)}</Href> : r.f(`items.${i}.title`)}</h3><p>{r.f(`items.${i}.text`)}</p></article>)}</div></div>,
+  journal: ({ r, b, ctx }) => {
+    const others = ctx.articles.filter((a) => ctx.kind !== "article" || a.slug !== ctx.slug);
+    const shown = b.props.mode === "chosen" ? ((b.props.articles as string[]) ?? []).flatMap((id) => others.find((a) => a.id === id) ?? []) : b.props.mode === "all" ? others : others.slice(0, Number(b.props.count) || 3);
+    return <div className="shell"><Heading r={r} />
+      {shown.length ? <div className={`journal-grid ${shown.length === 3 ? "" : "is-even"}`} style={{ "--columns": Math.min(3, shown.length) } as React.CSSProperties}>{shown.map((a) => <ArticleCard key={a.id} article={a} locale={ctx.locale} />)}</div>
+        : <Hint ctx={ctx}>Nu ai încă articole de arătat aici. Le adaugi din meniul „Jurnal”.</Hint>}
+      {r.has("button") && <div className="tours-more"><Go r={r} ctx={ctx} icon={<ArrowUpRight />} /></div>}
+    </div>;
+  },
+  articleHero: ({ ctx, info }) => <>
+    <div className="narrow"><div className="breadcrumbs"><Link href={localize("/jurnal", ctx.locale)}>{ctx.site.texts.articles}</Link></div>
+      {info.has("tag") && <span className="kicker">{info.f("tag")}</span>}<h1>{info.f("title")}</h1>{info.has("summary") && <p>{info.f("summary")}</p>}</div>
+    {(info.v("image") || ctx.edit) && <div className="shell"><div className="article-photo">{info.img("image", info.v("alt"), "(max-width:1290px) 100vw,1240px", true)}</div></div>}
+  </>,
   story: ({ r, ctx }) => <div className="shell home-about-layout">
     <div><Kicker r={r} />{r.has("title") && <h2>{r.f("title")}</h2>}{r.has("text") && <p>{r.f("text")}</p>}<Go r={r} ctx={ctx} icon={<ArrowRight />} /></div>
     {(r.v("note") || r.v("noteKicker") || ctx.edit) && <div className="home-about-note"><Kicker r={r} path="noteKicker" /><p>{r.f("note")}</p>{r.has("noteLink") && <Href url={r.v("noteUrl")} ctx={ctx} className="text-link">{r.f("noteLink")} <ArrowUpRight /></Href>}</div>}
@@ -195,7 +210,7 @@ const views: Record<string, (props: ViewProps) => ReactNode> = {
 
 /** Clasele de bază ale secțiunii, pentru blocurile care nu sunt o secțiune obișnuită. */
 const base: Record<string, string> = {
-  hero: "home-hero", pageHero: "page-hero", tourHero: "tour-hero", cta: "booking-cta", image: "section section-plain", buttons: "section section-plain", heading: "section section-heading-only",
+  hero: "home-hero", articleHero: "page-hero article-hero", pageHero: "page-hero", tourHero: "tour-hero", cta: "booking-cta", image: "section section-plain", buttons: "section section-plain", heading: "section section-heading-only",
   spacer: "spacer-section", story: "section home-about", booking: "section booking-section", text: "section legal-copy", video: "section section-plain", map: "section section-plain",
 };
 
@@ -203,6 +218,8 @@ export function BlockView({ block, ctx }: { block: Block; ctx: RenderContext }) 
   const def = blockDef(block.type);
   const view = views[block.type];
   if (!def || !view || (block.hidden && !ctx.edit)) return null;
+  // Un articol fără alte articole de recomandat nu arată o secțiune goală.
+  if (block.type === "journal" && !ctx.edit && !ctx.articles.some((a) => ctx.kind !== "article" || a.slug !== ctx.slug)) return null;
   if (block.type === "reviews" && !ctx.site.reviews.items.length && !ctx.edit) return null;
   const { style } = block;
   const selected = ctx.edit?.selected === block.id;

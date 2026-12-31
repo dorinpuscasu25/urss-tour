@@ -11,8 +11,8 @@ export type BlockDef = {
   /** Conținut de pornire, ca blocul nou să arate bine din prima. */
   start?: Props;
   startStyle?: BlockStyle;
-  /** Blocul are sens doar pe pagina unui tur. */
-  tourOnly?: boolean;
+  /** Blocul are sens doar pe pagina unui tur sau a unui articol. */
+  only?: "tour" | "article";
 };
 
 const kicker = text("kicker", "Text mic deasupra titlului");
@@ -66,9 +66,13 @@ export const blocks: BlockDef[] = [
   { type: "manifesto", label: "Text și listă de principii", description: "Text în stânga, listă în dreapta", icon: "ListOrdered", group: "Secțiuni",
     fields: [kicker, title, area("text", "Text"), list("items", "Listă", "title", [text("title", "Titlu"), area("text", "Text")], { add: "Adaugă rând" })],
     start: { title: ro("Titlul secțiunii"), items: [1, 2, 3].map((n) => ({ title: ro(`Principiul ${n}`), text: ro("Scurtă explicație.") })) }, startStyle: { background: "ink" } },
-  { type: "journal", label: "Articole", description: "Carduri cu poză, etichetă și titlu", icon: "Newspaper", group: "Secțiuni",
-    fields: [kicker, title, area("text", "Text alături"), list("items", "Articole", "title", [image("image", "Fotografie"), text("tag", "Etichetă"), text("title", "Titlu"), area("text", "Text"), link("url", "Unde duce")], { add: "Adaugă articol" })],
-    start: { title: ro("Din jurnal"), items: [1, 2, 3].map((n) => ({ image: "", tag: ro("Povești"), title: ro(`Articolul ${n}`), text: ro("Scurtă descriere."), url: "" })) } },
+  { type: "journal", label: "Articole", description: "Cardurile articolelor din Jurnal", icon: "Newspaper", group: "Secțiuni",
+    fields: [kicker, title, area("text", "Text alături"),
+      select("mode", "Ce articole arăt", { first: "Primele din listă", chosen: "Le aleg eu", all: "Toate" }),
+      select("count", "Câte articole", { "3": "3", "6": "6", "9": "9" }, { when: ["mode", "first"] }),
+      { name: "articles", label: "Articolele alese", type: "articles", when: ["mode", "chosen"] }, ...button()],
+    start: { title: ro("Din jurnal"), mode: "first", count: "3" } },
+  { type: "articleHero", label: "Începutul articolului", description: "Titlul, rezumatul și fotografia articolului", icon: "PanelTop", group: "Secțiuni", only: "article", fields: [] },
   { type: "story", label: "Poveste cu casetă", description: "Text mare și o casetă alături", icon: "BookOpen", group: "Secțiuni",
     fields: [kicker, title, area("text", "Text"), ...button(), text("noteKicker", "Casetă: text mic"), area("note", "Casetă: text"), text("noteLink", "Casetă: text link"), link("noteUrl", "Casetă: unde duce")],
     start: { title: ro("Povestea noastră"), text: ro("Scrie aici povestea.") } },
@@ -94,7 +98,7 @@ export const blocks: BlockDef[] = [
   { type: "contact", label: "Contact", description: "Date de contact și formular", icon: "Mail", group: "Tururi și rezervări",
     fields: [list("items", "Date de contact", "label", [text("label", "Etichetă"), area("value", "Text"), link("url", "Link", { help: "De ex. tel:+37360000000 sau mailto:adresa@email.md" })], { add: "Adaugă" }), area("note", "Notă sub date")],
     start: { items: [{ label: ro("Telefon"), value: ro("+373 60 000 000"), url: "tel:+37360000000" }] } },
-  { type: "tourHero", label: "Coperta turului", description: "Fotografia, titlul și datele turului", icon: "PanelTop", group: "Tururi și rezervări", tourOnly: true,
+  { type: "tourHero", label: "Coperta turului", description: "Fotografia, titlul și datele turului", icon: "PanelTop", group: "Tururi și rezervări", only: "tour",
     fields: [text("button", "Textul butonului"), link("url", "Unde duce butonul")], start: { button: ro("Rezervă această expediție"), url: "#rezervare" } },
   { type: "tourStory", label: "Povestea turului", description: "Descriere și puncte forte", icon: "BookOpen", group: "Tururi și rezervări",
     fields: [kicker, title, area("lead", "Text evidențiat"), area("text", "Text"), list("items", "Puncte forte", "title", [text("title", "Titlu"), area("text", "Text")], { add: "Adaugă punct forte" })],
@@ -124,6 +128,15 @@ export const tourFields: Field[] = [
   { name: "category", label: "Categorie", type: "category", help: "Categoriile se schimbă din Setări." },
   text("label", "Etichetă pe card", { help: "De ex. „Nou” sau „Cel mai ales”. Las-o goală ca să nu apară." }),
 ];
+/** Datele articolului: apar la începutul lui și pe carduri. */
+export const articleFields: Field[] = [
+  toggle("visible", "Articolul apare pe site"),
+  area("title", "Titlul articolului"),
+  text("tag", "Etichetă", { help: "De ex. „Ghid practic · 5 min”." }),
+  area("summary", "Rezumat", { help: "Apare pe card și sub titlu." }),
+  image("image", "Fotografia principală"),
+  text("alt", "Ce se vede în fotografie"),
+];
 export const pageFields: Field[] = [text("title", "Numele paginii")];
 export const seoFields: Field[] = [
   text("title", "Titlul în Google", { help: "Dacă rămâne gol, se folosește numele paginii." }),
@@ -131,7 +144,7 @@ export const seoFields: Field[] = [
   image("image", "Fotografia la distribuire", { help: "Apare când cineva trimite linkul pe WhatsApp sau Facebook." }),
   toggle("noindex", "Ascunde pagina de Google"),
 ];
-export const infoFields = (kind: string) => (kind === "tour" ? tourFields : pageFields);
+export const infoFields = (kind: string) => (kind === "tour" ? tourFields : kind === "article" ? articleFields : pageFields);
 
 export const backgrounds = [
   { value: "", label: "Crem", color: "var(--paper)" },

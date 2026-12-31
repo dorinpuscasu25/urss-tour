@@ -6,7 +6,7 @@ import type { CanvasEdit } from "@/blocks/editable";
 import { BlockView, TourNav, type RenderContext } from "@/blocks/render";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { resolveSite, resolveTour, themeVars } from "@/lib/site";
+import { resolveArticle, resolveSite, resolveTour, themeVars } from "@/lib/site";
 import { DRAG_ADD, DRAG_MOVE, type CanvasState, type FromCanvas, type ToCanvas } from "./canvas-protocol";
 
 const send = (message: FromCanvas) => window.parent.postMessage(message, window.location.origin);
@@ -38,6 +38,7 @@ export function Canvas() {
 
   const ctx = useMemo<RenderContext | null>(() => state && ({
     kind: state.kind, locale: state.locale, info: state.doc.info, tours: state.tours.map((t) => resolveTour(t, state.locale)),
+    articles: state.articles.map((a) => resolveArticle(a, state.locale)), slug: state.doc.slug,
     site: resolveSite(state.settings, state.locale), edit: { selected: state.selected },
   }), [state]);
   const site = ctx?.site;

@@ -26,7 +26,7 @@ export const settingsGroups: SettingsGroup[] = [
     area("consent", "Acordul pentru date personale"), area("note", "Notă sub formular"),
     text("submit", "Butonul de trimitere"), text("submitTour", "Butonul pe pagina turului"), text("sending", "În timpul trimiterii"), text("error", "Mesaj de eroare")] },
   { key: "texts", label: "Texte mici", description: "Etichete care se repetă pe carduri și pe paginile tururilor.", icon: "TextCursorInput", fields: [
-    text("from", "Înainte de preț"), text("reserve", "Buton pe cardul turului"), text("all", "Filtru: toate"), text("tours", "Link înapoi la tururi"),
+    text("from", "Înainte de preț"), text("reserve", "Buton pe cardul turului"), text("all", "Filtru: toate"), text("tours", "Link înapoi la tururi"), text("articles", "Link înapoi la jurnal"),
     text("duration", "Durată"), text("group", "Grup"), text("start", "Punct de pornire"), text("priceFrom", "Preț"), text("subnavButton", "Buton în meniul turului"),
     text("reviews", "Recenzii"), text("photos", "Fotografii"), text("itinerary", "Itinerar"),
     text("previous", "Înapoi"), text("next", "Înainte"), text("close", "Închide"), text("openMenu", "Deschide meniul"), text("language", "Limba")] },

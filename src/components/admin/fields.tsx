@@ -48,15 +48,16 @@ function FieldInput({ field: f, value, onChange, locale, focus }: { field: Field
         ? <div className="ad-segment is-full" role="group" aria-label={f.label}>{f.options!.map((o) => <button type="button" key={o.value} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>{o.label}</button>)}</div>
         : <select id={id} value={text} onChange={(e) => onChange(e.target.value)}>{f.options!.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>;
       case "category": return <select id={id} value={text} onChange={(e) => onChange(e.target.value)}><option value="">Fără categorie</option>{data.categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>;
-      case "tours": {
+      case "tours": case "articles": {
         const chosen = (value as string[]) ?? [];
-        return <div className="ad-checks">{[...chosen.flatMap((t) => data.tours.find((x) => x.id === t) ?? []), ...data.tours.filter((t) => !chosen.includes(t.id))].map((t) =>
+        const all = data[f.type];
+        return <div className="ad-checks">{[...chosen.flatMap((t) => all.find((x) => x.id === t) ?? []), ...all.filter((t) => !chosen.includes(t.id))].map((t) =>
           <label key={t.id}><input type="checkbox" checked={chosen.includes(t.id)} onChange={(e) => onChange(e.target.checked ? [...chosen, t.id] : chosen.filter((x) => x !== t.id))} />{t.title}</label>)}</div>;
       }
     }
   })();
   return <div className="ad-field">
-    <label htmlFor={["rich", "image", "tours"].includes(f.type) ? undefined : id}>{f.label}{translated && <b className={text.trim() || !l.ro?.trim() ? "" : "is-missing"} title={original && !text.trim() ? "Lipsește traducerea: pe site apare textul în română" : undefined}>{locale.toUpperCase()}</b>}</label>
+    <label htmlFor={["rich", "image", "tours", "articles"].includes(f.type) ? undefined : id}>{f.label}{translated && <b className={text.trim() || !l.ro?.trim() ? "" : "is-missing"} title={original && !text.trim() ? "Lipsește traducerea: pe site apare textul în română" : undefined}>{locale.toUpperCase()}</b>}</label>
     {control}
     {original && <p className="ad-original"><b>RO</b> {f.type === "rich" ? original.replace(/<[^>]+>/g, " ") : original}</p>}
     {f.help && <small>{f.help}</small>}

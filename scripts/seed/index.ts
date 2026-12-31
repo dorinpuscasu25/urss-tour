@@ -5,10 +5,11 @@ import { db, pool } from "../../src/server/db";
 import { hashPassword } from "../../src/server/password";
 import { admins, documents, media, settings } from "../../src/server/schema";
 import { allGroups } from "../../src/lib/settings-defs";
-import { newId, type DocContent, type L, type Props } from "../../src/lib/types";
+import { newId, type DocContent, type Kind, type L, type Props } from "../../src/lib/types";
+import { articleBlocks, articleInfo, articles } from "./articles";
 import { bookingBlock, pages, reviewsBlock, t } from "./pages";
 import { settingsSeed } from "./settings";
-import { tours } from "./tours-ro";
+import { images, tours } from "./tours-ro";
 import { en, ru } from "./tours-translated";
 
 const empty = async (table: typeof admins | typeof documents) => (await db.select({ value: count() }).from(table))[0].value === 0;
@@ -26,7 +27,7 @@ for (const group of allGroups)
 
 if (await empty(documents)) {
   const now = new Date();
-  const save = (kind: "page" | "tour", content: DocContent, position: number, locked = false) => {
+  const save = (kind: Kind, content: DocContent, position: number, locked = false) => {
     const clean = { ...cleanDoc(kind, content), slug: content.slug };
     return db.insert(documents).values({ kind, slug: content.slug, locked, position, draft: clean, published: clean, dirty: false, publishedAt: now });
   };
@@ -59,6 +60,9 @@ if (await empty(documents)) {
     }, i);
   }
 
+  for (const [i, article] of articles.entries())
+    await save("article", { slug: article.slug, info: articleInfo(article, images[article.image]), seo: {}, blocks: articleBlocks(article) }, i);
+
   // Fotografiile folosite deja pe site apar și în biblioteca de imagini.
   const names: Record<string, string> = {};
   const collect = (value: unknown, name: string): void => {
@@ -66,6 +70,7 @@ if (await empty(documents)) {
     else if (value && typeof value === "object") for (const v of Object.values(value)) collect(v, name);
   };
   for (const tour of tours) collect(tour, tour.shortTitle);
+  for (const article of articles) collect(images[article.image], article.title.ro!);
   for (const page of pages) collect(page.blocks, page.title.ro!);
   for (const [url, name] of Object.entries(names)) await db.insert(media).values({ name, url }).onConflictDoNothing();
   console.log(`Am pus ${pages.length} pagini, ${tours.length} tururi și ${Object.keys(names).length} fotografii.`);

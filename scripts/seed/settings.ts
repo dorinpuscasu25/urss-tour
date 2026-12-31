@@ -3,7 +3,7 @@ import { t } from "./pages";
 
 export const settingsSeed: Record<string, Props> = {
   header: { logo: "", mark: "RR", name: "Red Route", tagline: t("Expediții cu poveste", "Expeditions with a story", "Экспедиции с историей"),
-    links: [{ label: t("Expediții", "Expeditions", "Экспедиции"), url: "/expeditii" }, { label: t("Despre noi", "About us", "О нас"), url: "/despre" }, { label: t("Jurnal", "Journal", "Журнал"), url: "/#jurnal" }, { label: t("Contact", "Contact", "Контакты"), url: "/contact" }],
+    links: [{ label: t("Expediții", "Expeditions", "Экспедиции"), url: "/expeditii" }, { label: t("Despre noi", "About us", "О нас"), url: "/despre" }, { label: t("Jurnal", "Journal", "Журнал"), url: "/jurnal" }, { label: t("Contact", "Contact", "Контакты"), url: "/contact" }],
     button: t("Planifică o călătorie", "Plan a trip", "Спланировать поездку"), url: "/contact" },
   footer: { newsletter: true, newsletterKicker: t("Jurnal de drum", "Road journal", "Дорожный журнал"), newsletterTitle: t("O rută nouă, din când în când.", "A new route, now and then.", "Новый маршрут — время от времени."), newsletterPlaceholder: "email@exemplu.com",
     newsletterSuccess: t("Te-ai înscris. Următoarea poveste vine pe email.", "You're subscribed. The next story arrives by email.", "Вы подписались. Следующая история придёт на почту."),
@@ -22,7 +22,7 @@ export const settingsSeed: Record<string, Props> = {
     consent: t("Sunt de acord cu prelucrarea datelor pentru a fi contactat.", "I agree to my data being processed so I can be contacted.", "Согласен на обработку данных, чтобы со мной связались."), note: t("", "", ""),
     submit: t("Trimite solicitarea", "Send request", "Отправить запрос"), submitTour: t("Trimite cererea de rezervare", "Send booking request", "Отправить запрос на бронирование"), sending: t("Se trimite…", "Sending…", "Отправляется…"),
     error: t("Cererea nu a putut fi trimisă. Încearcă din nou sau contactează-ne direct.", "The request could not be sent. Please try again or contact us directly.", "Не удалось отправить запрос. Попробуйте ещё раз или свяжитесь с нами напрямую.") },
-  texts: { from: t("de la", "from", "от"), reserve: t("Rezervă experiența", "Book the experience", "Забронировать"), all: t("Toate", "All", "Все"), tours: t("Expediții", "Expeditions", "Экспедиции"),
+  texts: { from: t("de la", "from", "от"), reserve: t("Rezervă experiența", "Book the experience", "Забронировать"), all: t("Toate", "All", "Все"), tours: t("Expediții", "Expeditions", "Экспедиции"), articles: t("Jurnal", "Journal", "Журнал"),
     duration: t("Durată", "Duration", "Длительность"), group: t("Grup", "Group", "Группа"), start: t("Punct de pornire", "Starting point", "Место старта"), priceFrom: t("Preț de la", "Price from", "Цена от"), subnavButton: t("Solicită rezervare", "Request booking", "Запросить бронь"),
     reviews: t("Recenzii", "Reviews", "Отзывы"), photos: t("Fotografii", "Photos", "Фотографии"), itinerary: t("Itinerar", "Itinerary", "Маршрут"), previous: t("precedent", "previous", "назад"), next: t("următor", "next", "вперёд"), close: t("Închide", "Close", "Закрыть"), openMenu: t("Deschide meniul", "Open menu", "Открыть меню"), language: t("Limba", "Language", "Язык") },
   categories: { items: [{ id: "urban", label: t("Urban", "Urban", "Город") }, { id: "istorie", label: t("Istorie", "History", "История") }, { id: "transfer", label: t("Transfer", "Transfer", "Трансфер") }, { id: "drum-lung", label: t("Drum lung", "Road trip", "Дальняя дорога") }] },

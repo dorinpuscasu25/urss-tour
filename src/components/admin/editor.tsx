@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowUpRight, ChevronLeft, Eye, EyeOff, History, Layers, Mon
 import { backgrounds, blockDef, blocks as definitions, createBlock, infoFields, searchText, seoFields, spaces, type BlockDef } from "@/blocks/definitions";
 import { text } from "@/blocks/fields";
 import type { RawTour } from "@/lib/site";
-import { getPath, isL, newId, setPath, slugify, tr, type Block, type BlockStyle, type DocContent, type Locale, type Props } from "@/lib/types";
+import { getPath, isL, docUrl, kindPrefix, newId, setPath, slugify, tr, type Block, type BlockStyle, type DocContent, type Kind, type Locale, type Props } from "@/lib/types";
 import { getVersion, listVersions, publishDocument, saveDraft } from "@/server/admin-actions";
 import { DRAG_ADD, type BlockAction, type CanvasState, type FromCanvas, type ToCanvas } from "./canvas-protocol";
 import { FieldDataProvider, type FieldData } from "./fields-context";
@@ -17,7 +17,7 @@ import { Sortable, SortableRow, arrayMove } from "./sortable";
 import { LocaleTabs, Modal, useUi } from "./ui";
 import { when } from "@/lib/when";
 
-type Doc = { id: string; kind: "page" | "tour"; slug: string; locked: boolean; rev: number; dirty: boolean; published: boolean; content: DocContent };
+type Doc = { id: string; kind: Kind; slug: string; locked: boolean; rev: number; dirty: boolean; published: boolean; content: DocContent };
 type SaveState = "saved" | "waiting" | "saving" | "error" | "conflict";
 const devices = { desktop: { label: "Calculator", width: 1280, icon: Monitor }, tablet: { label: "Tabletă", width: 820, icon: Tablet }, mobile: { label: "Telefon", width: 390, icon: Smartphone } };
 type Device = keyof typeof devices;
@@ -41,7 +41,7 @@ function useHistory(initial: DocContent) {
   return { doc: state.now, change, undo, redo, canUndo: state.past.length > 0, canRedo: state.future.length > 0 };
 }
 
-export function Editor({ initial, tours, settings, data }: { initial: Doc; tours: RawTour[]; settings: Record<string, unknown>; data: Omit<FieldData, "anchors"> }) {
+export function Editor({ initial, tours, articles, settings, data }: { initial: Doc; tours: RawTour[]; articles: RawTour[]; settings: Record<string, unknown>; data: Omit<FieldData, "anchors"> }) {
   const router = useRouter();
   const { toast, ask } = useUi();
   const { doc, change, undo, redo, canUndo, canRedo } = useHistory(initial.content);
@@ -148,7 +148,7 @@ export function Editor({ initial, tours, settings, data }: { initial: Doc; tours
   }, [change, locale, setBlock]);
 
   /* ----- legătura cu pagina din mijloc ----- */
-  const canvas = useMemo<CanvasState>(() => ({ doc, kind: initial.kind, locale, selected, settings, tours: initial.kind === "tour" ? tours.map((t) => (t.id === initial.id ? { ...t, info: doc.info } : t)) : tours }), [doc, locale, selected, settings, tours, initial.kind, initial.id]);
+  const canvas = useMemo<CanvasState>(() => { const live = (list: RawTour[]) => list.map((t) => (t.id === initial.id ? { ...t, info: doc.info } : t)); return { doc, kind: initial.kind, locale, selected, settings, tours: live(tours), articles: live(articles) }; }, [doc, locale, selected, settings, tours, articles, initial.kind, initial.id]);
   const canvasRef = useRef(canvas);
   useEffect(() => { canvasRef.current = canvas; post({ type: "state", state: canvas }); }, [canvas, post]);
   useEffect(() => {
@@ -195,14 +195,14 @@ export function Editor({ initial, tours, settings, data }: { initial: Doc; tours
   const def = block && blockDef(block.type);
   const anchors = useMemo(() => doc.blocks.filter((b) => b.style.anchor).map((b) => ({ url: `#${b.style.anchor}`, label: searchText(blockDef(b.type)!.fields, b.props) || blockDef(b.type)!.label })), [doc.blocks]);
   const title = tr(doc.info.title, "ro");
-  const url = initial.kind === "tour" ? `/travel/${slug}` : `/${slug}`;
+  const url = docUrl(initial.kind, slug);
   const status = { saved: dirty ? "Ciornă salvată" : "Publicat", waiting: "Se salvează…", saving: "Se salvează…", error: "Nesalvat, reîncerc…", conflict: "Modificat de altcineva" }[save];
 
   return <FieldDataProvider value={{ ...data, anchors }}>
     <div className="admin-workspace ad-editor">
       <header className="ad-editor-bar">
         <div>
-          <button className="ad-icon-button" aria-label="Înapoi" title="Înapoi" onClick={() => leave(initial.kind === "tour" ? "/admin/tours" : "/admin/pages")}><ArrowLeft size={20} /></button>
+          <button className="ad-icon-button" aria-label="Înapoi" title="Înapoi" onClick={() => leave({ page: "/admin/pages", tour: "/admin/tours", article: "/admin/articles" }[initial.kind])}><ArrowLeft size={20} /></button>
           <div className="ad-editor-title"><strong>{title || "Fără nume"}</strong><small className={`is-${save === "saved" && !dirty ? "live" : save}`}>{status}</small></div>
         </div>
         <div>
@@ -239,10 +239,10 @@ export function Editor({ initial, tours, settings, data }: { initial: Doc; tours
   </FieldDataProvider>;
 }
 
-function Palette({ kind, insertAt, cancel, onAdd }: { kind: "page" | "tour"; insertAt: number | null; cancel: () => void; onAdd: (type: string) => void }) {
+function Palette({ kind, insertAt, cancel, onAdd }: { kind: Kind; insertAt: number | null; cancel: () => void; onAdd: (type: string) => void }) {
   const [query, setQuery] = useState("");
   const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const shown = definitions.filter((d) => (kind === "tour" || !d.tourOnly) && plain(`${d.label} ${d.description}`).includes(plain(query)));
+  const shown = definitions.filter((d) => (!d.only || d.only === kind) && plain(`${d.label} ${d.description}`).includes(plain(query)));
   return <>
     {insertAt !== null ? <p className="ad-note">Alege secțiunea care apare în locul ales. <button onClick={cancel}>Renunță</button></p> : <p className="ad-note">Trage o secțiune pe pagină sau apasă pe ea ca să apară la final.</p>}
     <label className="ad-search"><Search size={17} /><input type="search" placeholder="Caută o secțiune…" aria-label="Caută o secțiune" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
@@ -260,7 +260,7 @@ function Structure({ blocks, onMove, onOpen, onHide }: { blocks: Block[]; onMove
 }
 
 function BlockPanel({ block, def, doc, kind, locale, focus, onBack, onProps, onStyle, onInfo, onDelete }: {
-  block: Block; def: BlockDef; doc: DocContent; kind: "page" | "tour"; locale: Locale; focus: { path: string } | null; onBack: () => void; onDelete: () => void;
+  block: Block; def: BlockDef; doc: DocContent; kind: Kind; locale: Locale; focus: { path: string } | null; onBack: () => void; onDelete: () => void;
   onProps: (props: Props, path: string) => void; onStyle: (style: BlockStyle, path: string) => void; onInfo: (info: Props, path: string) => void;
 }) {
   const [tab, setTab] = useState<"content" | "look">("content");
@@ -274,9 +274,10 @@ function BlockPanel({ block, def, doc, kind, locale, focus, onBack, onProps, onS
       {tab === "content" ? <>
         {block.type === "reviews" && <p className="ad-note">Recenziile sunt aceleași peste tot. <Link href="/admin/reviews" target="_blank">Editează recenziile</Link></p>}
         {block.type === "tours" && <p className="ad-note">Textele și pozele de pe carduri vin din tururi. <Link href="/admin/tours" target="_blank">Deschide tururile</Link></p>}
+        {block.type === "journal" && <p className="ad-note">Cardurile vin din articolele tale. <Link href="/admin/articles" target="_blank">Deschide articolele</Link></p>}
         {["booking", "contact"].includes(block.type) && <p className="ad-note">Câmpurile formularului sunt aceleași peste tot. <Link href="/admin/settings/form" target="_blank">Editează formularul</Link></p>}
         <FieldForm fields={def.fields} value={block.props} locale={locale} focus={focus?.path} onChange={onProps} />
-        {block.type === "tourHero" && <><hr /><FieldForm fields={infoFields("tour")} value={doc.info} locale={locale} onChange={onInfo} /></>}
+        {["tourHero", "articleHero"].includes(block.type) && <>{def.fields.length > 0 && <hr />}<FieldForm fields={infoFields(kind)} value={doc.info} locale={locale} onChange={onInfo} /></>}
       </> : <>
         {photo ? <p className="ad-note">Această secțiune are fotografia pe fundal.</p> : <>
           <div className="ad-field"><label>Fundal</label><div className="ad-swatches">{backgrounds.map((b) => <button key={b.value} aria-pressed={(style.background ?? "") === b.value} onClick={() => onStyle({ ...style, background: b.value }, "background")}><i style={{ background: b.color }} />{b.label}</button>)}</div></div>
@@ -290,14 +291,14 @@ function BlockPanel({ block, def, doc, kind, locale, focus, onBack, onProps, onS
 }
 
 function PageSettings({ doc, initial, locale, change }: { doc: DocContent; initial: Doc; locale: Locale; change: (update: (doc: DocContent) => DocContent, key?: string) => void }) {
-  const prefix = initial.kind === "tour" ? "/travel/" : "/";
+  const prefix = kindPrefix[initial.kind];
   const seoTitle = tr(doc.seo.title, locale) || tr(doc.info.title, locale);
   return <>
     <FieldForm fields={infoFields(initial.kind)} value={doc.info} locale={locale} onChange={(info, path) => change((d) => ({ ...d, info }), `@info.${path}`)} />
     {initial.locked ? <div className="ad-field"><label>Adresa paginii</label><p className="ad-original">{initial.slug === "404" ? "Apare când cineva intră pe o pagină care nu există." : `${prefix}${initial.slug}`} Adresa acestei pagini este fixă.</p></div>
       : <div className="ad-field"><label htmlFor="slug">Adresa paginii</label><div className="ad-prefix"><span>{prefix}</span><input id="slug" key={doc.slug} defaultValue={doc.slug} onBlur={(e) => { const slug = slugify(e.target.value); if (slug !== doc.slug) change((d) => ({ ...d, slug })); }} /></div><small>Dacă o schimbi, linkurile trimise deja nu mai merg.</small></div>}
     <hr /><h3>Google și rețele sociale</h3>
-    <div className="ad-google" aria-label="Cum apare în Google"><small>redroute.md{prefix}{doc.slug}</small><strong>{seoTitle}</strong><p>{tr(doc.seo.description, locale) || tr(doc.info.summary, locale) || "Aici apare descrierea paginii."}</p></div>
+    <div className="ad-google" aria-label="Cum apare în Google"><small>ussrtours.com{prefix}{doc.slug}</small><strong>{seoTitle}</strong><p>{tr(doc.seo.description, locale) || tr(doc.info.summary, locale) || "Aici apare descrierea paginii."}</p></div>
     <FieldForm fields={seoFields} value={doc.seo} locale={locale} onChange={(seo, path) => change((d) => ({ ...d, seo }), `@seo.${path}`)} />
   </>;
 }

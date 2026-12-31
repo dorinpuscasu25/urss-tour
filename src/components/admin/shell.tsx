@@ -2,12 +2,12 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Compass, FileText, Image as ImageIcon, Inbox, Languages, LayoutDashboard, LogOut, Mail, Menu, Quote, Settings, ShieldCheck, X } from "lucide-react";
+import { ArrowUpRight, Compass, FileText, Image as ImageIcon, Inbox, Languages, LayoutDashboard, LogOut, Mail, Menu, Newspaper, Quote, Settings, ShieldCheck, X } from "lucide-react";
 import { logoutAction } from "@/server/admin-actions";
 
 const navigation = [
   { label: "Privire de ansamblu", items: [{ href: "/admin", label: "Acasă", icon: LayoutDashboard }, { href: "/admin/requests", label: "Cereri de rezervare", icon: Inbox }] },
-  { label: "Conținut", items: [{ href: "/admin/pages", label: "Pagini", icon: FileText }, { href: "/admin/tours", label: "Tururi", icon: Compass }, { href: "/admin/reviews", label: "Recenzii", icon: Quote }, { href: "/admin/media", label: "Fotografii", icon: ImageIcon }, { href: "/admin/translations", label: "Traduceri", icon: Languages }] },
+  { label: "Conținut", items: [{ href: "/admin/pages", label: "Pagini", icon: FileText }, { href: "/admin/tours", label: "Tururi", icon: Compass }, { href: "/admin/articles", label: "Jurnal", icon: Newspaper }, { href: "/admin/reviews", label: "Recenzii", icon: Quote }, { href: "/admin/media", label: "Fotografii", icon: ImageIcon }, { href: "/admin/translations", label: "Traduceri", icon: Languages }] },
   { label: "Administrare", items: [{ href: "/admin/settings", label: "Setări site", icon: Settings }, { href: "/admin/subscribers", label: "Abonați", icon: Mail }, { href: "/admin/team", label: "Administratori", icon: ShieldCheck }] },
 ];
 export function Shell({ name, email, site, mark, fresh, children }: { name: string; email: string; site: string; mark: string; fresh: number; children: ReactNode }) {

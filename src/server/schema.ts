@@ -1,5 +1,5 @@
 import { boolean, customType, index, integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
-import type { DocContent } from "../lib/types";
+import type { DocContent, Kind } from "../lib/types";
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 const at = (name: string) => timestamp(name, { withTimezone: true });
@@ -25,10 +25,10 @@ export const loginAttempts = pgTable("login_attempts", {
   createdAt: at("created_at").notNull().defaultNow(),
 }, (t) => [index("login_attempts_key").on(t.key, t.createdAt)]);
 
-/** Paginile și tururile: aceeași structură, același editor. */
+/** Paginile, tururile și articolele: aceeași structură, același editor. */
 export const documents = pgTable("documents", {
   id: uuid("id").primaryKey().defaultRandom(),
-  kind: text("kind").$type<"page" | "tour">().notNull(),
+  kind: text("kind").$type<Kind>().notNull(),
   slug: text("slug").notNull(),
   /** Paginile de care depinde site-ul: nu se șterg și nu își schimbă adresa. */
   locked: boolean("locked").notNull().default(false),

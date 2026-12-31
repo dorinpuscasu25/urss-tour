@@ -19,7 +19,7 @@ export function LinkInput({ value, onChange, id }: { value: string; onChange: (u
   const group = (kind: string, label: string) => { const items = links.filter((l) => l.kind === kind); return items.length > 0 && <optgroup label={label}>{items.map((l) => <option key={l.url} value={l.url}>{l.label}</option>)}</optgroup>; };
   return <div className="ad-link-input">
     <select id={id} value={showCustom ? "custom" : value} onChange={(e) => { if (e.target.value === "custom") { setCustom(true); onChange(""); } else { setCustom(false); onChange(e.target.value); } }}>
-      <option value="">Fără link</option>{group("page", "Pagini")}{group("tour", "Tururi")}
+      <option value="">Fără link</option>{group("page", "Pagini")}{group("tour", "Tururi")}{group("article", "Articole")}
       {anchors.length > 0 && <optgroup label="Pe această pagină">{anchors.map((a) => <option key={a.url} value={a.url}>{a.label}</option>)}</optgroup>}
       <option value="custom">Alt link, telefon sau email…</option>
     </select>

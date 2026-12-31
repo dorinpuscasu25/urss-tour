@@ -1,5 +1,5 @@
+import { allArticles, journalPage } from "./articles";
 import type { L, Props } from "../../src/lib/types";
-import { images } from "./tours-ro";
 
 export const t = (ro: string, en: string, ru: string): L => ({ ro, en, ru });
 type SeedBlock = [type: string, props: Props, style?: Props];
@@ -43,10 +43,7 @@ export const pages: SeedPage[] = [
     [reviewsBlock[0], reviewsBlock[1], { anchor: "recenzii" }],
     ["journal", {
       kicker: t("Note de teren", "Field notes", "Полевые заметки"), title: t("Locuri, oameni, context.", "Places, people, context.", "Места, люди, контекст."), text: t("Fragmente din drum și idei pentru călătoria ta.", "Fragments from the road and ideas for your trip.", "Фрагменты дороги и идеи для вашего путешествия."),
-      items: [
-        { image: images.concrete, tag: t("Arhitectură · 7 min", "Architecture · 7 min", "Архитектура · 7 мин"), title: t("De ce încă ne fascinează arhitectura sovietică?", "Why does Soviet architecture still fascinate us?", "Почему нас до сих пор завораживает советская архитектура?"), text: t("O privire dincolo de beton, spre ideile și oamenii care au locuit aceste spații.", "A look beyond the concrete, at the ideas and the people who lived in these spaces.", "Взгляд за бетон — на идеи и людей, которые жили в этих пространствах.") },
-        { image: images.tiraspol, tag: t("Ghid practic · 5 min", "Practical guide · 5 min", "Практический гид · 5 мин"), title: t("Un ghid scurt pentru Tiraspol", "A short guide to Tiraspol", "Короткий гид по Тирасполю"), text: t("Ce merită să știi înainte de prima vizită.", "What is worth knowing before your first visit.", "Что стоит знать перед первым визитом.") },
-        { image: images.wheel, tag: t("Povești · 4 min", "Stories · 4 min", "Истории · 4 мин"), title: t("Mașinile care au pus estul în mișcare", "The cars that set the East in motion", "Машины, которые привели Восток в движение"), text: t("De la obiect utilitar la capsulă a timpului.", "From utility object to time capsule.", "От утилитарной вещи до капсулы времени.") }] }, { anchor: "jurnal" }],
+      mode: "first", count: "3", button: allArticles, url: "/jurnal" }, { anchor: "jurnal" }],
     ["story", {
       kicker: t("Povestea noastră", "Our story", "Наша история"), title: t("De la o pasiune pentru arhive, la expediții tematice", "From a passion for archives to themed expeditions", "От страсти к архивам — к тематическим экспедициям"),
       text: t("Am pornit ca un grup mic de pasionați de istorie est-europeană care voiau să vadă cu ochii lor locurile despre care citeau în arhive. Astăzi organizăm expediții documentate istoric prin fostul spațiu sovietic, pentru oameni curioși, nu pentru turiști grăbiți.", "We started as a small group of Eastern European history enthusiasts who wanted to see for themselves the places they read about in archives. Today we run historically researched expeditions through the former Soviet space, for curious people, not hurried tourists.", "Мы начинали как небольшая группа увлечённых историей Восточной Европы, которым хотелось своими глазами увидеть места из архивов. Сегодня мы организуем исторически выверенные экспедиции по бывшему советскому пространству — для любопытных людей, а не для спешащих туристов."),
@@ -74,6 +71,7 @@ export const pages: SeedPage[] = [
       { title: t("Ospitalitate simplă", "Simple hospitality", "Простое гостеприимство"), text: t("Răspundem repede, explicăm clar și ne adaptăm când planurile se schimbă.", "We answer quickly, explain clearly and adapt when plans change.", "Мы быстро отвечаем, понятно объясняем и подстраиваемся, когда планы меняются.") }] }, { background: "sand" }],
     ["cta", { kicker: t("Hai să ne cunoaștem", "Let's get to know each other", "Давайте познакомимся"), title: t("Spune-ne ce te face curios.", "Tell us what makes you curious.", "Расскажите, что вам любопытно."), text: t("Construim și trasee private, pornind de la interesele și timpul tău.", "We also build private routes around your interests and time.", "Мы также строим частные маршруты под ваши интересы и время."), button: t("Începe conversația", "Start the conversation", "Начать разговор"), url: "/contact" }, { background: "red" }],
   ] },
+  journalPage,
   { slug: "contact", title: t("Contact", "Contact", "Контакты"), blocks: [
     ["pageHero", { kicker: t("Scrie-ne", "Write to us", "Напишите нам"), title: t("Începem cu o conversație.", "It starts with a conversation.", "Начнём с разговора."), text: t("Ai ales deja o rută sau ai doar o idee? Spune-ne când vii, cu cine și ce vrei să înțelegi. Revenim în maximum o zi lucrătoare.", "Already picked a route or just have an idea? Tell us when you're coming, with whom and what you want to understand. We reply within one working day.", "Уже выбрали маршрут или есть только идея? Напишите, когда приезжаете, с кем и что хотите понять. Ответим в течение одного рабочего дня."), number: "24" }],
     ["contact", { items: [

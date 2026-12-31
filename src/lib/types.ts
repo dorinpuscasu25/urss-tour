@@ -5,6 +5,11 @@ export const localeNames: Record<Locale, string> = { ro: "Română", en: "Englis
 /** Un text cu traduceri. Româna e limba de bază: ce lipsește se afișează în română. */
 export type L = Partial<Record<Locale, string>>;
 
+/** Felurile de documente. Toate se editează în același editor. */
+export type Kind = "page" | "tour" | "article";
+export const kindPrefix: Record<Kind, string> = { page: "/", tour: "/travel/", article: "/jurnal/" };
+export const docUrl = (kind: Kind, slug: string) => `${kindPrefix[kind]}${slug}`;
+
 export type BlockStyle = {
   background?: string;
   space?: string;
